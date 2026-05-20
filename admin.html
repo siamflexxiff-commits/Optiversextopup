@@ -537,10 +537,21 @@
         auth.onAuthStateChanged((user) => {
             hideLoading();
             if (user) {
-                document.getElementById('login-modal').style.display = 'none';
-                document.getElementById('sidebar').classList.remove('hidden');
-                document.getElementById('main-content').classList.remove('hidden');
-                loadDashboardData();
+                // Verify admin role in Firestore before showing dashboard
+                db.collection('users').doc(user.uid).get().then(doc => {
+                    if (doc.exists && doc.data().role === 'admin') {
+                        document.getElementById('login-modal').style.display = 'none';
+                        document.getElementById('sidebar').classList.remove('hidden');
+                        document.getElementById('main-content').classList.remove('hidden');
+                        loadDashboardData();
+                    } else {
+                        auth.signOut();
+                        Swal.fire('Access Denied', 'You do not have admin privileges.', 'error');
+                    }
+                }).catch(err => {
+                    auth.signOut();
+                    Swal.fire('Error', 'Verification failed: ' + err.message, 'error');
+                });
             } else {
                 document.getElementById('login-modal').style.display = 'flex';
                 document.getElementById('sidebar').classList.add('hidden');
