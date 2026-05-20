@@ -1,0 +1,2 @@
+/clash-admin    /admin.html   200
+/clash-admin/*  /admin.html   200
